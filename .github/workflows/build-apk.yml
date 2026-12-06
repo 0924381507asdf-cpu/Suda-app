@@ -8,7 +8,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      PASS: SudApp#Keystore2026
+      PASS: SudApp-Keystore-2026
     steps:
       - uses: actions/checkout@v4
 
@@ -34,15 +34,15 @@ jobs:
           keytool -genkeypair -v -keystore android.keystore -alias sudapp \
             -keyalg RSA -keysize 2048 -validity 10000 \
             -storepass "$PASS" -keypass "$PASS" -dname "CN=SudApp, O=SudApp, C=SD"
-          keytool -list -v -keystore android.keystore -storepass "$PASS" | grep SHA256
+          keytool -list -v -keystore android.keystore -storepass "$PASS" | grep SHA256 || true
 
       - name: Build
         env:
           BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ env.PASS }}
           BUBBLEWRAP_KEY_PASSWORD: ${{ env.PASS }}
         run: |
-          yes | bubblewrap update --manifest=twa-manifest.json --skipVersionUpgrade
-          yes | bubblewrap build --skipPwaValidation
+          printf 'y\ny\ny\ny\ny\n' | bubblewrap update --manifest=twa-manifest.json --skipVersionUpgrade
+          printf 'y\ny\ny\ny\ny\n' | bubblewrap build --skipPwaValidation
 
       - uses: actions/upload-artifact@v4
         with:
