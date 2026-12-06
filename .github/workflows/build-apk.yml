@@ -1,49 +1,31 @@
 name: Build APK
 on:
   workflow_dispatch:
-  push:
-    paths: ["twa-manifest.json", ".github/workflows/build-apk.yml"]
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      PASS: SudApp-Keystore-2026
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
-
       - uses: android-actions/setup-android@v3
-
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-
-      - name: Install Bubblewrap
-        run: |
-          npm i -g @bubblewrap/cli
+      - run: npm i -g @bubblewrap/cli
+      - run: |
           mkdir -p ~/.bubblewrap
-          echo "{\"jdkPath\":\"$JAVA_HOME\",\"androidSdkPath\":\"$ANDROID_HOME\"}" > ~/.bubblewrap/config.json
-
-      - name: Create signing key
-        run: |
-          keytool -genkeypair -v -keystore android.keystore -alias sudapp \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -storepass "$PASS" -keypass "$PASS" -dname "CN=SudApp, O=SudApp, C=SD"
-          keytool -list -v -keystore android.keystore -storepass "$PASS" | grep SHA256 || true
-
-      - name: Build
-        env:
-          BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ env.PASS }}
-          BUBBLEWRAP_KEY_PASSWORD: ${{ env.PASS }}
-        run: |
+          printf '{"jdkPath":"%s","androidSdkPath":"%s"}' "$JAVA_HOME" "$ANDROID_HOME" > ~/.bubblewrap/config.json
+      - run: |
+          keytool -genkeypair -keystore android.keystore -alias sudapp -keyalg RSA -keysize 2048 -validity 10000 -storepass SudAppKey2026 -keypass SudAppKey2026 -dname "CN=SudApp, O=SudApp, C=SD"
+      - run: |
+          export BUBBLEWRAP_KEYSTORE_PASSWORD=SudAppKey2026
+          export BUBBLEWRAP_KEY_PASSWORD=SudAppKey2026
           printf 'y\ny\ny\ny\ny\n' | bubblewrap update --manifest=twa-manifest.json --skipVersionUpgrade
           printf 'y\ny\ny\ny\ny\n' | bubblewrap build --skipPwaValidation
-
       - uses: actions/upload-artifact@v4
         with:
           name: SudApp-apk
