@@ -1,0 +1,21 @@
+{
+  "packageId": "com.sudapp.app",
+  "host": "sudaapp.vercel.app",
+  "name": "SudApp | متجر التطبيقات",
+  "launcherName": "SudApp",
+  "display": "standalone",
+  "themeColor": "#070914",
+  "navigationColor": "#070914",
+  "backgroundColor": "#070914",
+  "startUrl": "/",
+  "iconUrl": "https://sudaapp.vercel.app/icon-512.png",
+  "maskableIconUrl": "https://sudaapp.vercel.app/icon-maskable-512.png",
+  "webManifestUrl": "https://sudaapp.vercel.app/manifest.webmanifest",
+  "appVersion": "1.0.0",
+  "appVersionCode": 1,
+  "enableNotifications": false,
+  "orientation": "default",
+  "fallbackType": "customtabs",
+  "signingKey": { "path": "./android.keystore", "alias": "sudapp" },
+  "generatorApp": "bubblewrap-cli"
+}
